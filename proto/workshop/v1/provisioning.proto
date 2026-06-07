@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package workshop.v1;
+
+option go_package = "github.com/oksasatya/dexova-proto/gen/go/workshop/v1;workshopv1";
+
+// WorkshopProvisioningService is implemented by the workshop data plane and
+// called by the dex-be control plane. Phase 1 implements ProvisionTenant only
+// (pure ACK). Future RPCs (SuspendTenant, SetEntitlement, SetDomain,
+// GetTenantMonitoringSummary) are added in later phases.
+service WorkshopProvisioningService {
+  rpc ProvisionTenant(ProvisionTenantRequest) returns (ProvisionTenantResponse);
+}
+
+// Wrapper message (never a bare scalar) so fields evolve backwards-compatibly.
+message ProvisionTenantRequest {
+  string tenant_id = 1;   // control-plane-minted tenant id (UUID)
+  string slug = 2;        // workshop landing slug
+  string plan = 3;        // commercial plan code at provision time
+  string trial_until = 4; // RFC3339; empty when not a trial
+  string owner_email = 5; // owner login email (workshop = email+password)
+  string owner_name = 6;  // owner display name
+}
+
+message ProvisionTenantResponse {
+  bool accepted = 1; // Phase 1: always true on a valid, authenticated call
+}
